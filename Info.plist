@@ -13,7 +13,7 @@
     <key>CFBundleShortVersionString</key>
     <string>1.0</string>
     <key>CFBundleVersion</key>
-    <string>2</string>
+    <string>3</string>
     <key>LSRequiresIPhoneOS</key>
     <true/>
     <key>MinimumOSVersion</key>
@@ -24,6 +24,8 @@
     <string>写入生成的步数数据</string>
     <key>UILaunchScreen</key>
     <dict/>
+    <key>UIMainStoryboardFile</key>
+    <string></string>
     <key>CFBundleURLTypes</key>
     <array>
         <dict>
