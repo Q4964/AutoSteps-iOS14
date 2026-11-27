@@ -13,7 +13,7 @@
     <key>CFBundleShortVersionString</key>
     <string>1.0</string>
     <key>CFBundleVersion</key>
-    <string>1</string>
+    <string>2</string>
     <key>LSRequiresIPhoneOS</key>
     <true/>
     <key>MinimumOSVersion</key>
@@ -22,11 +22,6 @@
     <string>读取步数以同步数据</string>
     <key>NSHealthUpdateUsageDescription</key>
     <string>写入生成的步数数据</string>
-    <key>UIApplicationSceneManifest</key>
-    <dict>
-        <key>UIApplicationSupportsMultipleScenes</key>
-        <false/>
-    </dict>
     <key>UILaunchScreen</key>
     <dict/>
     <key>CFBundleURLTypes</key>
