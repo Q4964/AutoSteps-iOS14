@@ -4,7 +4,7 @@ import HealthKit
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
-    let healthStore = HKHealthStore()
+    var healthStore: HKHealthStore?
     var statusLabel: UILabel!
     var textField: UITextField!
 
@@ -14,12 +14,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         vc.view.backgroundColor = .systemBackground
 
         let titleLabel = UILabel()
-        titleLabel.text = "iOS 14 静默步数助手"
+        titleLabel.text = "iOS 14 静默步数助手 v3.0"
         titleLabel.font = UIFont.boldSystemFont(ofSize: 22)
         titleLabel.textAlignment = .center
 
         statusLabel = UILabel()
-        statusLabel.text = "正在请求健康权限..."
+        statusLabel.text = "界面启动成功，准备授权..."
         statusLabel.textColor = .systemBlue
         statusLabel.numberOfLines = 0
         statusLabel.textAlignment = .center
@@ -59,16 +59,21 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         window?.rootViewController = vc
         window?.makeKeyAndVisible()
 
-        requestPermission()
+        // 延迟 0.5 秒等界面完全渲染后再请求健康权限
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            self.requestPermission()
+        }
         return true
     }
 
-    // 监听快捷指令调用 mystep://add?count=500
     func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey : Any] = [:]) -> Bool {
         if url.scheme == "mystep",
            let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
            let countStr = components.queryItems?.first(where: { $0.name == "count" })?.value,
            let count = Double(countStr) {
+            if self.healthStore == nil && HKHealthStore.isHealthDataAvailable() {
+                self.healthStore = HKHealthStore()
+            }
             writeSteps(count: count)
             return true
         }
@@ -76,41 +81,44 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func requestPermission() {
-        guard HKHealthStore.isHealthDataAvailable(),
-              let stepType = HKQuantityType.quantityType(forIdentifier: .stepCount) else {
+        guard HKHealthStore.isHealthDataAvailable() else {
             statusLabel.text = "当前设备不支持健康数据"
             return
         }
-        healthStore.requestAuthorization(toShare: [stepType], read: [stepType]) { success, error in
+        if self.healthStore == nil {
+            self.healthStore = HKHealthStore()
+        }
+        guard let stepType = HKQuantityType.quantityType(forIdentifier: .stepCount) else { return }
+        self.healthStore?.requestAuthorization(toShare: [stepType], read: [stepType]) { success, error in
             DispatchQueue.main.async {
                 if success {
-                    self.statusLabel.text = "健康权限已就绪"
+                    self.statusLabel.text = "健康权限已就绪 (v3.0)"
                 } else {
-                    self.statusLabel.text = "请在健康App中开启权限: \(error?.localizedDescription ?? "")"
+                    self.statusLabel.text = "授权提示: \(error?.localizedDescription ?? "请在健康App中开启")"
                 }
             }
         }
     }
 
     @objc func manualWrite() {
-        viewEndEditing()
+        window?.endEditing(true)
         if let text = textField.text, let count = Double(text), count > 0 {
             writeSteps(count: count)
         }
     }
 
-    func viewEndEditing() {
-        window?.endEditing(true)
-    }
-
     func writeSteps(count: Double) {
-        guard let stepType = HKQuantityType.quantityType(forIdentifier: .stepCount) else { return }
+        if self.healthStore == nil && HKHealthStore.isHealthDataAvailable() {
+            self.healthStore = HKHealthStore()
+        }
+        guard let stepType = HKQuantityType.quantityType(forIdentifier: .stepCount),
+              let store = self.healthStore else { return }
         let now = Date()
         let startDate = Calendar.current.date(byAdding: .minute, value: -15, to: now) ?? now
         let quantity = HKQuantity(unit: HKUnit.count(), doubleValue: count)
         let sample = HKQuantitySample(type: stepType, quantity: quantity, start: startDate, end: now, metadata: nil)
 
-        healthStore.save(sample) { success, error in
+        store.save(sample) { success, error in
             DispatchQueue.main.async {
                 if success {
                     let timeStr = DateFormatter.localizedString(from: now, dateStyle: .none, timeStyle: .medium)
