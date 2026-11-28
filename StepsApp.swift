@@ -14,12 +14,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         vc.view.backgroundColor = .systemBackground
 
         let titleLabel = UILabel()
-        titleLabel.text = "iOS 14 静默步数助手 v8.0"
+        titleLabel.text = "iOS 14 静默步数助手 v9.0"
         titleLabel.font = UIFont.boldSystemFont(ofSize: 22)
         titleLabel.textAlignment = .center
 
         statusLabel = UILabel()
-        statusLabel.text = "请先点击下方蓝色按钮申请授权 (v8.0)"
+        statusLabel.text = "请先点击下方蓝色按钮申请授权 (v9.0)"
         statusLabel.textColor = .systemBlue
         statusLabel.numberOfLines = 0
         statusLabel.textAlignment = .center
@@ -96,7 +96,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         self.healthStore?.requestAuthorization(toShare: shareTypes, read: readTypes) { success, error in
             DispatchQueue.main.async {
                 if success {
-                    self.statusLabel.text = "健康权限已就绪 (v8.0)"
+                    self.statusLabel.text = "健康权限已就绪 (v9.0)"
                 } else {
                     self.statusLabel.text = "授权提示: \(error?.localizedDescription ?? "请在健康App中开启")"
                 }
