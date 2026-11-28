@@ -1,4 +1,4 @@
-name: Build iOS 14 IPA v5.0
+name: Build iOS 14 IPA v6.0
 
 on:
   workflow_dispatch:
@@ -34,6 +34,8 @@ jobs:
               settings:
                 base:
                   PRODUCT_BUNDLE_IDENTIFIER: com.custom.autosteps
+                  PRODUCT_NAME: AutoSteps
+                  EXECUTABLE_NAME: AutoSteps
                   GENERATE_INFOPLIST_FILE: NO
                   INFOPLIST_FILE: Info.plist
                   CODE_SIGNING_ALLOWED: NO
@@ -55,16 +57,19 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             CONFIGURATION_BUILD_DIR=build
 
-      - name: Force Copy Info.plist, Sign and Package IPA
+      - name: Verify Binary, Sign and Package IPA
         run: |
-          cp -f Info.plist build/AutoSteps.app/Info.plist
+          ls -la build/AutoSteps.app
+          chmod +x build/AutoSteps.app/AutoSteps
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 6.0" build/AutoSteps.app/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion 6" build/AutoSteps.app/Info.plist
           codesign --force --sign - --entitlements Entitlements.plist --timestamp=none build/AutoSteps.app
           mkdir -p Payload
           cp -r build/AutoSteps.app Payload/
-          zip -r AutoSteps-iOS14-v5.0.ipa Payload
+          zip -r AutoSteps-iOS14-v6.0.ipa Payload
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: AutoSteps-iOS14-v5.0
-          path: AutoSteps-iOS14-v5.0.ipa
+          name: AutoSteps-iOS14-v6.0
+          path: AutoSteps-iOS14-v6.0.ipa
