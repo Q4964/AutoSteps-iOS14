@@ -1,4 +1,4 @@
-name: Build iOS 14 IPA v9.0
+name: Build Dylib Plugin v10.0
 
 on:
   workflow_dispatch:
@@ -12,64 +12,23 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Install XcodeGen and ldid
-        run: brew install xcodegen ldid
-
-      - name: Create project.yml
+      - name: Compile arm64 dylib for iOS 14
         run: |
-          cat << 'EOF' > project.yml
-          name: AutoSteps
-          options:
-            bundleIdPrefix: com.custom
-          targets:
-            AutoSteps:
-              type: application
-              platform: iOS
-              deploymentTarget: "14.0"
-              sources: [StepsApp.swift]
-              info:
-                path: Info.plist
-              entitlements:
-                path: Entitlements.plist
-              settings:
-                base:
-                  PRODUCT_BUNDLE_IDENTIFIER: com.custom.autosteps
-                  PRODUCT_NAME: AutoSteps
-                  EXECUTABLE_NAME: AutoSteps
-                  GENERATE_INFOPLIST_FILE: NO
-                  INFOPLIST_FILE: Info.plist
-                  CODE_SIGNING_ALLOWED: NO
-                  CODE_SIGNING_REQUIRED: NO
-                  CODE_SIGN_IDENTITY: ""
+          cat << 'EOF' > init.c
+          extern void dylib_init(void);
+          __attribute__((constructor)) static void initialize(void) {
+              dylib_init();
+          }
           EOF
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          swiftc -target arm64-apple-ios14.0 \
+            -sdk "$SDK_PATH" \
+            -emit-library StepsApp.swift init.c \
+            -o AutoSteps-v10.0.dylib \
+            -framework UIKit -framework HealthKit
 
-      - name: Generate Xcode Project
-        run: xcodegen generate
-
-      - name: Build Unsigned App
-        run: |
-          xcodebuild -project AutoSteps.xcodeproj \
-            -scheme AutoSteps \
-            -sdk iphoneos \
-            -configuration Release \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            CONFIGURATION_BUILD_DIR=build
-
-      - name: Inject Entitlements with ldid and Package IPA
-        run: |
-          chmod +x build/AutoSteps.app/AutoSteps
-          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 9.0" build/AutoSteps.app/Info.plist
-          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion 9" build/AutoSteps.app/Info.plist
-          ldid -SEntitlements.plist build/AutoSteps.app/AutoSteps
-          ldid -e build/AutoSteps.app/AutoSteps
-          mkdir -p Payload
-          cp -r build/AutoSteps.app Payload/
-          zip -r AutoSteps-iOS14-v9.0.ipa Payload
-
-      - name: Upload IPA
+      - name: Upload Dylib
         uses: actions/upload-artifact@v4
         with:
-          name: AutoSteps-iOS14-v9.0
-          path: AutoSteps-iOS14-v9.0.ipa
+          name: AutoSteps-v10.0.dylib
+          path: AutoSteps-v10.0.dylib
