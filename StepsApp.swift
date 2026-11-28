@@ -14,12 +14,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         vc.view.backgroundColor = .systemBackground
 
         let titleLabel = UILabel()
-        titleLabel.text = "iOS 14 静默步数助手 v7.0"
+        titleLabel.text = "iOS 14 静默步数助手 v8.0"
         titleLabel.font = UIFont.boldSystemFont(ofSize: 22)
         titleLabel.textAlignment = .center
 
         statusLabel = UILabel()
-        statusLabel.text = "界面启动成功 (v7.0)"
+        statusLabel.text = "请先点击下方蓝色按钮申请授权 (v8.0)"
         statusLabel.textColor = .systemBlue
         statusLabel.numberOfLines = 0
         statusLabel.textAlignment = .center
@@ -32,27 +32,27 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         textField.widthAnchor.constraint(equalToConstant: 200).isActive = true
         textField.heightAnchor.constraint(equalToConstant: 44).isActive = true
 
-        let button = UIButton(type: .system)
-        button.setTitle("手动写入步数", for: .normal)
-        button.backgroundColor = .systemGreen
-        button.setTitleColor(.white, for: .normal)
-        button.titleLabel?.font = UIFont.boldSystemFont(ofSize: 18)
-        button.layer.cornerRadius = 10
-        button.widthAnchor.constraint(equalToConstant: 200).isActive = true
-        button.heightAnchor.constraint(equalToConstant: 50).isActive = true
-        button.addTarget(self, action: #selector(manualWrite), for: .touchUpInside)
-
         let authButton = UIButton(type: .system)
-        authButton.setTitle("申请健康授权", for: .normal)
+        authButton.setTitle("1. 申请健康授权", for: .normal)
         authButton.backgroundColor = .systemBlue
         authButton.setTitleColor(.white, for: .normal)
-        authButton.titleLabel?.font = UIFont.systemFont(ofSize: 16)
+        authButton.titleLabel?.font = UIFont.boldSystemFont(ofSize: 17)
         authButton.layer.cornerRadius = 10
         authButton.widthAnchor.constraint(equalToConstant: 200).isActive = true
-        authButton.heightAnchor.constraint(equalToConstant: 44).isActive = true
+        authButton.heightAnchor.constraint(equalToConstant: 46).isActive = true
         authButton.addTarget(self, action: #selector(requestPermission), for: .touchUpInside)
 
-        let stack = UIStackView(arrangedSubviews: [titleLabel, statusLabel, textField, button, authButton])
+        let button = UIButton(type: .system)
+        button.setTitle("2. 手动写入步数", for: .normal)
+        button.backgroundColor = .systemGreen
+        button.setTitleColor(.white, for: .normal)
+        button.titleLabel?.font = UIFont.boldSystemFont(ofSize: 17)
+        button.layer.cornerRadius = 10
+        button.widthAnchor.constraint(equalToConstant: 200).isActive = true
+        button.heightAnchor.constraint(equalToConstant: 46).isActive = true
+        button.addTarget(self, action: #selector(manualWrite), for: .touchUpInside)
+
+        let stack = UIStackView(arrangedSubviews: [titleLabel, statusLabel, textField, authButton, button])
         stack.axis = .vertical
         stack.spacing = 20
         stack.alignment = .center
@@ -68,10 +68,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
         window?.rootViewController = vc
         window?.makeKeyAndVisible()
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-            self.requestPermission()
-        }
         return true
     }
 
@@ -95,11 +91,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             self.healthStore = HKHealthStore()
         }
         guard let stepType = HKObjectType.quantityType(forIdentifier: .stepCount) else { return }
-        let types: Set<HKSampleType> = [stepType]
-        self.healthStore?.requestAuthorization(toShare: types, read: types) { success, error in
+        let shareTypes: Set<HKSampleType> = [stepType]
+        let readTypes: Set<HKObjectType> = [stepType]
+        self.healthStore?.requestAuthorization(toShare: shareTypes, read: readTypes) { success, error in
             DispatchQueue.main.async {
                 if success {
-                    self.statusLabel.text = "健康权限已就绪 (v7.0)"
+                    self.statusLabel.text = "健康权限已就绪 (v8.0)"
                 } else {
                     self.statusLabel.text = "授权提示: \(error?.localizedDescription ?? "请在健康App中开启")"
                 }
