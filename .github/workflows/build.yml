@@ -1,4 +1,4 @@
-name: Build iOS 14 IPA v7.0
+name: Build iOS 14 IPA v8.0
 
 on:
   workflow_dispatch:
@@ -60,15 +60,15 @@ jobs:
       - name: Verify Binary, Sign and Package IPA
         run: |
           chmod +x build/AutoSteps.app/AutoSteps
-          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 7.0" build/AutoSteps.app/Info.plist
-          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion 7" build/AutoSteps.app/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 8.0" build/AutoSteps.app/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion 8" build/AutoSteps.app/Info.plist
           codesign --force --sign - --entitlements Entitlements.plist --timestamp=none build/AutoSteps.app
           mkdir -p Payload
           cp -r build/AutoSteps.app Payload/
-          zip -r AutoSteps-iOS14-v7.0.ipa Payload
+          zip -r AutoSteps-iOS14-v8.0.ipa Payload
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: AutoSteps-iOS14-v7.0
-          path: AutoSteps-iOS14-v7.0.ipa
+          name: AutoSteps-iOS14-v8.0
+          path: AutoSteps-iOS14-v8.0.ipa
