@@ -1,4 +1,4 @@
-name: Build iOS 14 IPA v8.0
+name: Build iOS 14 IPA v9.0
 
 on:
   workflow_dispatch:
@@ -12,8 +12,8 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
+      - name: Install XcodeGen and ldid
+        run: brew install xcodegen ldid
 
       - name: Create project.yml
         run: |
@@ -57,18 +57,19 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             CONFIGURATION_BUILD_DIR=build
 
-      - name: Verify Binary, Sign and Package IPA
+      - name: Inject Entitlements with ldid and Package IPA
         run: |
           chmod +x build/AutoSteps.app/AutoSteps
-          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 8.0" build/AutoSteps.app/Info.plist
-          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion 8" build/AutoSteps.app/Info.plist
-          codesign --force --sign - --entitlements Entitlements.plist --timestamp=none build/AutoSteps.app
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 9.0" build/AutoSteps.app/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion 9" build/AutoSteps.app/Info.plist
+          ldid -SEntitlements.plist build/AutoSteps.app/AutoSteps
+          ldid -e build/AutoSteps.app/AutoSteps
           mkdir -p Payload
           cp -r build/AutoSteps.app Payload/
-          zip -r AutoSteps-iOS14-v8.0.ipa Payload
+          zip -r AutoSteps-iOS14-v9.0.ipa Payload
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: AutoSteps-iOS14-v8.0
-          path: AutoSteps-iOS14-v8.0.ipa
+          name: AutoSteps-iOS14-v9.0
+          path: AutoSteps-iOS14-v9.0.ipa
