@@ -14,12 +14,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         vc.view.backgroundColor = .systemBackground
 
         let titleLabel = UILabel()
-        titleLabel.text = "iOS 14 静默步数助手 v3.0"
+        titleLabel.text = "iOS 14 静默步数助手 v7.0"
         titleLabel.font = UIFont.boldSystemFont(ofSize: 22)
         titleLabel.textAlignment = .center
 
         statusLabel = UILabel()
-        statusLabel.text = "界面启动成功，准备授权..."
+        statusLabel.text = "界面启动成功 (v7.0)"
         statusLabel.textColor = .systemBlue
         statusLabel.numberOfLines = 0
         statusLabel.textAlignment = .center
@@ -42,9 +42,19 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         button.heightAnchor.constraint(equalToConstant: 50).isActive = true
         button.addTarget(self, action: #selector(manualWrite), for: .touchUpInside)
 
-        let stack = UIStackView(arrangedSubviews: [titleLabel, statusLabel, textField, button])
+        let authButton = UIButton(type: .system)
+        authButton.setTitle("申请健康授权", for: .normal)
+        authButton.backgroundColor = .systemBlue
+        authButton.setTitleColor(.white, for: .normal)
+        authButton.titleLabel?.font = UIFont.systemFont(ofSize: 16)
+        authButton.layer.cornerRadius = 10
+        authButton.widthAnchor.constraint(equalToConstant: 200).isActive = true
+        authButton.heightAnchor.constraint(equalToConstant: 44).isActive = true
+        authButton.addTarget(self, action: #selector(requestPermission), for: .touchUpInside)
+
+        let stack = UIStackView(arrangedSubviews: [titleLabel, statusLabel, textField, button, authButton])
         stack.axis = .vertical
-        stack.spacing = 24
+        stack.spacing = 20
         stack.alignment = .center
         stack.translatesAutoresizingMaskIntoConstraints = false
 
@@ -59,8 +69,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         window?.rootViewController = vc
         window?.makeKeyAndVisible()
 
-        // 延迟 0.5 秒等界面完全渲染后再请求健康权限
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
             self.requestPermission()
         }
         return true
@@ -71,16 +80,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
            let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
            let countStr = components.queryItems?.first(where: { $0.name == "count" })?.value,
            let count = Double(countStr) {
-            if self.healthStore == nil && HKHealthStore.isHealthDataAvailable() {
-                self.healthStore = HKHealthStore()
-            }
             writeSteps(count: count)
             return true
         }
         return false
     }
 
-    func requestPermission() {
+    @objc func requestPermission() {
         guard HKHealthStore.isHealthDataAvailable() else {
             statusLabel.text = "当前设备不支持健康数据"
             return
@@ -88,11 +94,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         if self.healthStore == nil {
             self.healthStore = HKHealthStore()
         }
-        guard let stepType = HKQuantityType.quantityType(forIdentifier: .stepCount) else { return }
-        self.healthStore?.requestAuthorization(toShare: [stepType], read: [stepType]) { success, error in
+        guard let stepType = HKObjectType.quantityType(forIdentifier: .stepCount) else { return }
+        let types: Set<HKSampleType> = [stepType]
+        self.healthStore?.requestAuthorization(toShare: types, read: types) { success, error in
             DispatchQueue.main.async {
                 if success {
-                    self.statusLabel.text = "健康权限已就绪 (v3.0)"
+                    self.statusLabel.text = "健康权限已就绪 (v7.0)"
                 } else {
                     self.statusLabel.text = "授权提示: \(error?.localizedDescription ?? "请在健康App中开启")"
                 }
@@ -111,7 +118,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         if self.healthStore == nil && HKHealthStore.isHealthDataAvailable() {
             self.healthStore = HKHealthStore()
         }
-        guard let stepType = HKQuantityType.quantityType(forIdentifier: .stepCount),
+        guard let stepType = HKObjectType.quantityType(forIdentifier: .stepCount),
               let store = self.healthStore else { return }
         let now = Date()
         let startDate = Calendar.current.date(byAdding: .minute, value: -15, to: now) ?? now
