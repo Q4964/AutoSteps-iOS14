@@ -1,4 +1,4 @@
-name: Build 2Bu v13
+name: Build 2Bu v14
 
 on:
   workflow_dispatch:
@@ -29,15 +29,14 @@ jobs:
             -framework UIKit -framework HealthKit -framework CoreMotion -framework AVFoundation
             
           cp Info.plist Payload/AutoSteps.app/Info.plist
-          chmod +x Payload/AutoSteps.app/AutoSteps
+          chmod 755 Payload/AutoSteps.app/AutoSteps
           
-          codesign --force --sign - --entitlements Entitlements.plist Payload/AutoSteps.app/AutoSteps
           ldid -SEntitlements.plist Payload/AutoSteps.app/AutoSteps
           
-          zip -r 2Bu-v13-TS.ipa Payload
+          zip -r 2Bu-v14-TS.ipa Payload
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: 2Bu-v13-TS
-          path: 2Bu-v13-TS.ipa
+          name: 2Bu-v14-TS
+          path: 2Bu-v14-TS.ipa
