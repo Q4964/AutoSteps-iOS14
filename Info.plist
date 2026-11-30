@@ -8,34 +8,29 @@
     <string>com.custom.autosteps</string>
     <key>CFBundleName</key>
     <string>AutoSteps</string>
+    <key>CFBundleDisplayName</key>
+    <string>AutoSteps</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>6.0</string>
+    <string>12.0</string>
     <key>CFBundleVersion</key>
-    <string>6</string>
+    <string>12</string>
     <key>LSRequiresIPhoneOS</key>
     <true/>
     <key>MinimumOSVersion</key>
     <string>14.0</string>
     <key>NSHealthShareUsageDescription</key>
-    <string>读取步数以同步数据</string>
+    <string>读取步数以同步运动状态</string>
     <key>NSHealthUpdateUsageDescription</key>
-    <string>写入生成的步数数据</string>
+    <string>写入实时运动步数数据</string>
+    <key>NSMotionUsageDescription</key>
+    <string>监听实时步行状态以动态计算步数</string>
+    <key>UIBackgroundModes</key>
+    <array>
+        <string>audio</string>
+    </array>
     <key>UILaunchScreen</key>
     <dict/>
-    <key>UIMainStoryboardFile</key>
-    <string></string>
-    <key>CFBundleURLTypes</key>
-    <array>
-        <dict>
-            <key>CFBundleURLName</key>
-            <string>com.custom.autosteps</string>
-            <key>CFBundleURLSchemes</key>
-            <array>
-                <string>mystep</string>
-            </array>
-        </dict>
-    </array>
 </dict>
 </plist>
