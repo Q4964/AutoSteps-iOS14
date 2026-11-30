@@ -1,4 +1,4 @@
-name: Build Dylib Plugin v10.0
+name: Build TrollStore IPA v12.0
 
 on:
   workflow_dispatch:
@@ -12,23 +12,28 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Compile arm64 dylib for iOS 14
+      - name: Install ldid for TrollStore Entitlements signing
+        run: brew install ldid
+
+      - name: Compile and Package IPA for iOS 14
         run: |
-          cat << 'EOF' > init.c
-          extern void dylib_init(void);
-          __attribute__((constructor)) static void initialize(void) {
-              dylib_init();
-          }
-          EOF
+          mkdir -p Payload/AutoSteps.app
           SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          
           swiftc -target arm64-apple-ios14.0 \
             -sdk "$SDK_PATH" \
-            -emit-library StepsApp.swift init.c \
-            -o AutoSteps-v10.0.dylib \
-            -framework UIKit -framework HealthKit
+            -parse-as-library \
+            StepsApp.swift \
+            -o Payload/AutoSteps.app/AutoSteps \
+            -framework UIKit -framework HealthKit -framework CoreMotion -framework AVFoundation
+            
+          cp Info.plist Payload/AutoSteps.app/Info.plist
+          ldid -SEntitlements.plist Payload/AutoSteps.app/AutoSteps
+          
+          zip -r AutoSteps-v12.0-TrollStore.ipa Payload
 
-      - name: Upload Dylib
+      - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: AutoSteps-v10.0.dylib
-          path: AutoSteps-v10.0.dylib
+          name: AutoSteps-v12.0-TrollStore
+          path: AutoSteps-v12.0-TrollStore.ipa
