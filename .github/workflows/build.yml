@@ -1,4 +1,4 @@
-name: Build TrollStore IPA v12.0
+name: Build 2Bu v13
 
 on:
   workflow_dispatch:
@@ -23,17 +23,21 @@ jobs:
           swiftc -target arm64-apple-ios14.0 \
             -sdk "$SDK_PATH" \
             -parse-as-library \
+            -Xlinker -rpath -Xlinker /usr/lib/swift \
             StepsApp.swift \
             -o Payload/AutoSteps.app/AutoSteps \
             -framework UIKit -framework HealthKit -framework CoreMotion -framework AVFoundation
             
           cp Info.plist Payload/AutoSteps.app/Info.plist
+          chmod +x Payload/AutoSteps.app/AutoSteps
+          
+          codesign --force --sign - --entitlements Entitlements.plist Payload/AutoSteps.app/AutoSteps
           ldid -SEntitlements.plist Payload/AutoSteps.app/AutoSteps
           
-          zip -r AutoSteps-v12.0-TrollStore.ipa Payload
+          zip -r 2Bu-v13-TS.ipa Payload
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: AutoSteps-v12.0-TrollStore
-          path: AutoSteps-v12.0-TrollStore.ipa
+          name: 2Bu-v13-TS
+          path: 2Bu-v13-TS.ipa
